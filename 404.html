@@ -1,8 +1,23 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>렌탈몰라로 이동합니다</title>
-<link rel="canonical" href="https://rentalmass.co.kr/">
-<meta http-equiv="refresh" content="0;url=https://rentalmass.co.kr/?utm_source=flowitgo">
-<script>location.replace("https://rentalmass.co.kr/?utm_source=flowitgo");</script>
+<script>
+/* 옛 플로우잇고 상품·목록 주소 → 렌탈몰라 같은 상품·품목 (2026-12-02) — 구글에 남은 옛 주소를 눌러도 그 상품으로 간다.
+   map.json: g = 옛 index_no(빌리고 goods_idx) → model_idx · m = 렌탈몰라에 있는 model_idx · c = 옛 ca_id → 렌탈몰라 품목 코드 */
+(function(){
+  var H="https://rentalmass.co.kr", U="utm_source=flowitgo", done=false;
+  function go(p){ if(done) return; done=true; location.replace(H+p+(p.indexOf("?")>-1?"&":"?")+U); }
+  var q=new URLSearchParams(location.search), path=location.pathname;
+  setTimeout(function(){ go("/"); }, 3000);
+  fetch("/map.json").then(function(r){ return r.json(); }).then(function(d){
+    var mi=q.get("model_idx"), g=q.get("index_no"), ca=q.get("ca_id");
+    if(!mi && g && d.g[g]) mi=String(d.g[g]);
+    if(mi && d.m.indexOf(+mi)>-1) return go("/detail.html?item=f_"+mi);
+    if(/\/model\/list/.test(path)){ var k=ca && (d.c[ca]||d.c[ca.slice(0,3)]); return go(k ? "/cate/"+k+".html" : "/cate/"); }
+    go("/");
+  }).catch(function(){ go("/"); });
+})();
+</script>
 </head><body><p><a href="https://rentalmass.co.kr/?utm_source=flowitgo">rentalmass.co.kr로 이동</a></p></body></html>
